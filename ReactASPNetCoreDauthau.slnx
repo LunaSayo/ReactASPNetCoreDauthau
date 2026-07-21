@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="reactaspnetcoredauthau.client/reactaspnetcoredauthau.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="ReactASPNetCoreDauthau.Server/ReactASPNetCoreDauthau.Server.csproj" />
+</Solution>

@@ -1,0 +1,26 @@
+﻿#root {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;     
+    text-align: center;
+}
+
+th, td {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+/* Ép phần chứa tên file của Ant Design tự động thu gọn bằng dấu 3 chấm nếu quá dài */
+.ant-upload-list-item-name {
+    flex-grow: 1 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+/* Đảm bảo dòng hiển thị file hoạt động theo cơ chế hàng ngang linh hoạt */
+.ant-upload-list-item-container {
+    display: flex !important;
+    align-items: center !important;
+}
