@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "@ant-design/icons": "^6.2.5"
+    "@ant-design/icons": "^6.2.5",
+    "dayjs": "^1.11.23"
   }
 }

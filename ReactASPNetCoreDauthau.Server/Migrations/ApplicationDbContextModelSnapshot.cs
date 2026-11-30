@@ -61,40 +61,55 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
                     b.Property<decimal>("BidAmount")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<bool>("IsSelect")
+                    b.Property<string>("FileSize")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsSelected")
                         .HasColumnType("bit");
 
                     b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PackageID")
+                        .HasColumnType("int");
+
                     b.Property<string>("ProposalFileUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("SubmissionDate")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("SubmissionDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("TenderID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TenderId")
                         .HasColumnType("int");
 
                     b.Property<int>("VendorID")
                         .HasColumnType("int");
 
-                    b.Property<int>("VendorId")
-                        .HasColumnType("int");
-
                     b.HasKey("BidID");
 
-                    b.HasIndex("TenderId");
+                    b.HasIndex("PackageID");
 
-                    b.HasIndex("VendorId");
+                    b.HasIndex("TenderID");
+
+                    b.HasIndex("VendorID");
 
                     b.ToTable("Bids");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.SystemSetting", b =>
+                {
+                    b.Property<string>("SettingKey")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SettingValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("SettingKey");
+
+                    b.ToTable("SystemSettings");
                 });
 
             modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.Tender", b =>
@@ -108,6 +123,9 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
                     b.Property<decimal>("Budget")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Deadline")
                         .HasColumnType("datetime2");
 
@@ -115,19 +133,162 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("PostedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<string>("TenderCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("TenderId");
 
+                    b.HasIndex("CreatedBy");
+
                     b.ToTable("Tenders");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.TenderAuditLog", b =>
+                {
+                    b.Property<int>("LogID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LogID"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("NewValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PackageID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PerformedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenderID")
+                        .HasColumnType("int");
+
+                    b.HasKey("LogID");
+
+                    b.HasIndex("PackageID");
+
+                    b.HasIndex("PerformedBy");
+
+                    b.HasIndex("TenderID");
+
+                    b.ToTable("TenderAuditLogs");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.TenderPackage", b =>
+                {
+                    b.Property<int>("PackageID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PackageID"));
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AwardedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BidClosingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BidOpeningDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Budget")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("ContractSignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PackageCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PackageName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TenderID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("WinningAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("WinningBidID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WinningVendorID")
+                        .HasColumnType("int");
+
+                    b.HasKey("PackageID");
+
+                    b.HasIndex("ApprovedBy");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("TenderID");
+
+                    b.HasIndex("WinningVendorID");
+
+                    b.ToTable("TenderPackages");
                 });
 
             modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.User", b =>
@@ -138,12 +299,18 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAcive")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastLoginAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("PasswordHash")
                         .IsRequired()
@@ -155,17 +322,17 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
 
                     b.Property<string>("UserName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("VendorID")
-                        .HasColumnType("int");
-
-                    b.Property<int>("VendorId")
+                    b.Property<int?>("VendorID")
                         .HasColumnType("int");
 
                     b.HasKey("UserID");
 
-                    b.HasIndex("VendorId");
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.HasIndex("VendorID");
 
                     b.ToTable("Users");
                 });
@@ -186,7 +353,7 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("CreateAt")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
@@ -219,30 +386,102 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
 
             modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.Bid", b =>
                 {
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.TenderPackage", "Package")
+                        .WithMany("Bids")
+                        .HasForeignKey("PackageID")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("ReactASPNetCoreDauthau.Server.Models.Tender", "Tender")
                         .WithMany("Bids")
-                        .HasForeignKey("TenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasForeignKey("TenderID")
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("ReactASPNetCoreDauthau.Server.Models.Vendor", "Vendor")
                         .WithMany()
-                        .HasForeignKey("VendorId")
+                        .HasForeignKey("VendorID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Package");
 
                     b.Navigation("Tender");
 
                     b.Navigation("Vendor");
                 });
 
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.Tender", b =>
+                {
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.User", "Creator")
+                        .WithMany("CreatedTenders")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Creator");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.TenderAuditLog", b =>
+                {
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.TenderPackage", "Package")
+                        .WithMany("AuditLogs")
+                        .HasForeignKey("PackageID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.User", "Performer")
+                        .WithMany()
+                        .HasForeignKey("PerformedBy")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.Tender", "Tender")
+                        .WithMany()
+                        .HasForeignKey("TenderID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Package");
+
+                    b.Navigation("Performer");
+
+                    b.Navigation("Tender");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.TenderPackage", b =>
+                {
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.User", "Approver")
+                        .WithMany("ApprovedPackages")
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.User", "Creator")
+                        .WithMany("CreatedPackages")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.Tender", "Tender")
+                        .WithMany("Packages")
+                        .HasForeignKey("TenderID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ReactASPNetCoreDauthau.Server.Models.Vendor", "WinningVendor")
+                        .WithMany()
+                        .HasForeignKey("WinningVendorID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Approver");
+
+                    b.Navigation("Creator");
+
+                    b.Navigation("Tender");
+
+                    b.Navigation("WinningVendor");
+                });
+
             modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.User", b =>
                 {
                     b.HasOne("ReactASPNetCoreDauthau.Server.Models.Vendor", "Vendor")
                         .WithMany()
-                        .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("VendorID")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Vendor");
                 });
@@ -250,6 +489,24 @@ namespace ReactASPNetCoreDauthau.Server.Migrations
             modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.Tender", b =>
                 {
                     b.Navigation("Bids");
+
+                    b.Navigation("Packages");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.TenderPackage", b =>
+                {
+                    b.Navigation("AuditLogs");
+
+                    b.Navigation("Bids");
+                });
+
+            modelBuilder.Entity("ReactASPNetCoreDauthau.Server.Models.User", b =>
+                {
+                    b.Navigation("ApprovedPackages");
+
+                    b.Navigation("CreatedPackages");
+
+                    b.Navigation("CreatedTenders");
                 });
 #pragma warning restore 612, 618
         }

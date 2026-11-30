@@ -33,7 +33,6 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
         {
             if (!data.ContainsKey("path") || string.IsNullOrEmpty(data["path"]))
                 return BadRequest(new { message = "Đường dẫn không được để trống!" });
-
             var setting = await _context.SystemSettings.FirstOrDefaultAsync(s => s.SettingKey == "UploadDirectory");
             if (setting == null)
             {
@@ -44,7 +43,6 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
             {
                 setting.SettingValue = data["path"];
             }
-
             await _context.SaveChangesAsync();
             return Ok(new { message = "Cập nhật đường dẫn lưu file thành công!" });
         }
@@ -80,7 +78,7 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
             else
             {
                 setting.SettingValue = maxMB.ToString();
-            }
+            } 
 
             await _context.SaveChangesAsync();
             return Ok(new { message = "Cập nhật giới hạn dung lượng file thành công!" });

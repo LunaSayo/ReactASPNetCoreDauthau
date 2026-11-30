@@ -16,7 +16,9 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
         {
             _context = context;
         }
+        // ========================================================================
         // API Test: Lấy thử danh sách từ bảng Tenders có sẵn trong SQL
+        // ========================================================================
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -46,7 +48,9 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
             return Ok(tenders);
         }
 
+        // ========================================================================
         // API TẠO GÓI THẦU MỚI (Dành cho Admin)
+        // ========================================================================
         [HttpPost]
         public async Task<IActionResult> CreateTender([FromBody] TenderRequest request)
         {
@@ -79,6 +83,90 @@ namespace ReactASPNetCoreDauthau.Server.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Phát hành gói thầu mới thành công!" });
+        }
+
+
+        // ========================================================================
+        // GET: api/Tenders/{id}/with-packages
+        // Lấy gói chính kèm danh sách gói con
+        // ========================================================================
+        [HttpGet("{id}/with-packages")]
+        public async Task<IActionResult> GetWithPackages(int id)
+        {
+            var tender = await _context.Tenders
+                .Include(t => t.Creator)
+                .FirstOrDefaultAsync(t => t.TenderId == id);
+
+            if (tender == null)
+                return NotFound(new { message = "Không tìm thấy gói thầu!" });
+
+            var packages = await _context.TenderPackages
+                .Where(p => p.TenderID == id)
+                .Include(p => p.Approver)
+                .Include(p => p.WinningVendor)
+                .OrderBy(p => p.PackageID)
+                .Select(p => new
+                {
+                    p.PackageID,
+                    p.PackageCode,
+                    p.PackageName,
+                    p.Budget,
+                    p.BidClosingDate,
+                    p.BidOpeningDate,
+                    p.Status,
+                    ApprovedByName = p.Approver != null ? p.Approver.FullName : null,
+                    p.ApprovedAt,
+                    WinningVendorName = p.WinningVendor != null ? p.WinningVendor.CompanyName : null,
+                    p.WinningAmount,
+                    p.AwardedAt,
+                    BidsCount = p.Bids.Count
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                tender.TenderId,
+                tender.TenderCode,
+                tender.Title,
+                tender.Description,
+                tender.Budget,
+                tender.PostedDate,
+                tender.Deadline,
+                tender.Status,
+                tender.StartDate,
+                tender.EndDate,
+                CreatorName = tender.Creator?.FullName,
+                Packages = packages,
+                TotalPackages = packages.Count,
+                AwardedCount = packages.Count(p => p.Status >= 5)
+            });
+        }
+        // ========================================================================
+        // GET: api/Tenders/latest-with-packages
+        // Danh sách gói chính kèm thông tin gói con (cho Dashboard)
+        // ========================================================================
+        [HttpGet("latest-with-packages")]
+        public async Task<IActionResult> GetLatestWithPackages()
+        {
+            var tenders = await _context.Tenders
+                .OrderByDescending(t => t.PostedDate)
+                .Select(t => new
+                {
+                    t.TenderId,
+                    t.TenderCode,
+                    t.Title,
+                    t.Description,
+                    t.Budget,
+                    t.PostedDate,
+                    t.Deadline,
+                    t.Status,
+                    PackagesCount = t.Packages.Count,
+                    AwardedCount = t.Packages.Count(p => p.Status >= 5),
+                    TotalBidsCount = t.Bids.Count
+                })
+                .ToListAsync();
+
+            return Ok(tenders);
         }
 
         // Class phụ để hứng data từ React gửi qua (đồng bộ chữ thường chữ hoa)
